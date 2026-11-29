@@ -1,151 +1,238 @@
+<div align="center">
+
+<img src="assets/icon.png" width="128" alt="GCP-Drive" />
+
 # GCP-Drive
 
-**O seu Google Drive como uma pasta do computador, no Linux e no Windows.** Os arquivos aparecem na hora e só são baixados quando você abre. Software livre sob a licença [GPL-3.0](LICENSE), com o código aberto para quem quiser conferir.
+**O seu Google Drive como uma pasta do computador: várias contas, arquivos sob demanda que só são baixados quando você abre, edição direta e modo off-line — no Linux e no Windows.**
 
-Desenvolvido por **Bruno Albertini | [Gestão Cultural Pro](https://gestaoculturalpro.com.br)**.
+Livre · Gratuito · Sem servidores intermediários · Linux e Windows
 
-![Painel do GCP-Drive 0.5.2 no Windows, página Início, com dados de exemplo](docs/images/painel-windows-inicio.png)
+[![Última versão](https://img.shields.io/github/v/release/cliqueprojeto/GCP-Drive?label=vers%C3%A3o&color=8b5cf6)](https://github.com/cliqueprojeto/GCP-Drive/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/cliqueprojeto/GCP-Drive/total?color=4cc3f5)](https://github.com/cliqueprojeto/GCP-Drive/releases)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-34d399)](LICENSE)
+![Plataformas](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-ec4899)
 
-*Painel do Windows (versão 0.5.2), com conta e arquivos de exemplo.*
+**[⬇️ Baixar](#️-download-e-instalação)** · **[✨ Recursos](#-recursos)** · **[🔑 Conectar conta](#-conectar-a-sua-conta-do-google)** · **[🖼️ Telas](#️-telas)** · **[🔐 Segurança](#-segurança-e-privacidade)** · **[📜 Versões](https://github.com/cliqueprojeto/GCP-Drive/releases)** · **[❤️ Apoie](#️-apoie-o-projeto)**
 
-## Baixar
+🇧🇷 Português · [🇺🇸 English](#-english) · [🇪🇸 Español](#-español)
 
-[**Baixe a versão 0.5.2 na página de versões**](https://github.com/cliqueprojeto/GCP-Drive/releases/latest).
+<img src="docs/images/painel-windows-inicio.png" width="900" alt="Painel do GCP-Drive, página Início, com dados de exemplo" />
 
-| Sistema | Arquivo |
+</div>
+
+---
+
+## Sobre
+
+O **GCP-Drive** faz parte da série de aplicativos **GCP** da [Gestão Cultural Pro](https://www.gestaoculturalpro.com.br). Ele coloca o Google Drive dentro do seu gerenciador de arquivos, como uma pasta comum:
+
+- **Várias contas do Google** ao mesmo tempo, cada uma numa pasta, com **Meu Drive**, **Compartilhados comigo** e **drives compartilhados**.
+- **Arquivos sob demanda**: tudo aparece na hora, sem ocupar espaço; o arquivo só é baixado quando você abre — e vídeos grandes começam a tocar antes do fim do download.
+- **Edição direta** em qualquer programa (LibreOffice, Word, editores de imagem), com envio automático como nova versão no Drive, e pastas **sempre off-line** quando você precisar.
+
+O aplicativo conversa **só com o Google**: os seus arquivos e logins não passam por nenhum outro servidor.
+
+## 🆕 Novidades recentes
+
+| Versão | Destaques |
 |---|---|
-| Windows 10 e 11 (64 bits) | `GCP-Drive-0.5.2-instalador.exe` |
-| Debian, Ubuntu, Mint | `gcp-drive_0.5.2-1_amd64.deb` |
-| Fedora | `gcp-drive-0.5.2-1.x86_64.rpm` |
-| Arch, Manjaro, BigLinux | `gcp-drive-0.5.2-1-x86_64.pkg.tar.zst` |
+| **0.5.2** | No Linux, o painel percebe que o serviço ainda é o antigo depois de atualizar e oferece reiniciá-lo |
+| **0.5.1** | Menu **GCP-Drive** do Explorador limitado aos itens dentro da pasta GCP-Drive; instalador aplicado por cima da versão anterior |
 
-Cada versão traz os códigos SHA-256 para conferir os arquivos baixados.
+As notas de cada versão estão nas [Releases](https://github.com/cliqueprojeto/GCP-Drive/releases).
 
-## O que o GCP-Drive faz
+## ✨ Recursos
 
-### No Linux e no Windows
+### ☁️ No Linux e no Windows
 
-- **Várias contas do Google ao mesmo tempo.** Cada conta vira uma pasta dentro de `GCP-Drive`, na sua pasta pessoal.
-- **Arquivos sob demanda.** A pasta mostra tudo o que está no Drive sem ocupar espaço; o arquivo é baixado quando você abre, e só as partes necessárias. Vídeos e arquivos grandes começam a abrir sem esperar o download inteiro.
-- **Meu Drive, Compartilhados comigo e drives compartilhados** na mesma pasta da conta.
-- **Mapa da conta.** O GCP-Drive mapeia as pastas uma vez e depois acompanha só as alterações; com o mapa pronto, as pastas abrem sem esperar a internet.
-- **Cache de leitura.** O que já foi aberto fica guardado no computador: a segunda abertura é imediata. O tamanho do cache é ajustável e pode ser limpo pelo painel.
-- **Edição direta.** Salve pelo aplicativo que quiser (LibreOffice, Word, editores de imagem). A alteração é enviada alguns segundos depois, como nova versão do mesmo arquivo no Drive.
-- **Criar, renomear, mover e excluir** arquivos e pastas. O que é excluído vai para a lixeira do Drive, de onde pode ser recuperado.
-- **Proteção contra perda em edições simultâneas.** Se o arquivo mudou no Drive enquanto você editava, a sua versão é guardada como cópia em vez de apagar a outra. Nenhum programa garante ausência total de conflitos; teste primeiro com cópias.
-- **Manter off-line.** Escolha arquivos ou pastas para ficarem sempre disponíveis sem internet, e libere o espaço quando quiser.
-- **Documentos, Planilhas e Apresentações Google** aparecem como atalhos que abrem no navegador.
-- **Painel** com velocidade de download e de envio, fila de envio, progresso do mapa, uso do cache, espaço usado no Google e atividade recente.
-- **Limites de velocidade** de download e de envio; abrir arquivos tem prioridade sobre envios e cópias off-line.
-- **Menu GCP-Drive no botão direito** do gerenciador de arquivos: pedir ao Gemini, abrir na nuvem, copiar link, compartilhar, adicionar atalho a Meu Drive, manter off-line, abrir a pasta e enviar arquivo para uma pasta.
-- **Compartilhamento** numa janela própria: convidar pessoas ou grupos por e-mail, escolher a permissão, ver quem tem acesso e copiar o link.
-- **Marcas de estado** ao lado de cada arquivo e pasta: só na nuvem, neste computador, mantido off-line ou enviando.
-- **Busca** nos arquivos da conta e **envio de arquivos** pelo painel.
-- **Pausar e retomar** cada conta. **Início junto com o sistema** e ícone na área de notificação.
-- **Sem servidores do GCP-Drive.** O aplicativo conversa só com o Google; os seus arquivos e logins não passam por nenhum outro lugar.
+| | Recurso | Detalhes |
+|---|---|---|
+| 👥 | **Várias contas** | Cada conta vira uma pasta dentro de `GCP-Drive`, na sua pasta pessoal; pausar e retomar por conta |
+| ⚡ | **Sob demanda** | Só as partes necessárias são baixadas; vídeos e arquivos grandes abrem sem esperar o download inteiro |
+| 🗺️ | **Mapa da conta** | Mapeia as pastas uma vez e depois acompanha só as alterações — as pastas abrem sem esperar a internet |
+| 💾 | **Cache de leitura** | O que já foi aberto abre na hora da segunda vez; tamanho ajustável e limpeza pelo painel |
+| ✏️ | **Edição direta** | Salve pelo aplicativo que quiser; a alteração é enviada segundos depois como nova versão do mesmo arquivo |
+| 🛟 | **Sem perda de edições** | Se o arquivo mudou no Drive enquanto você editava, a sua versão vira uma cópia em vez de apagar a outra; o que é excluído vai para a lixeira do Drive |
+| 📴 | **Off-line** | Escolha arquivos e pastas para ficarem sempre disponíveis sem internet e libere o espaço quando quiser |
+| 🖱️ | **Menu GCP-Drive** | No botão direito: pedir ao Gemini, abrir na nuvem, copiar link, **compartilhar**, adicionar atalho a Meu Drive, manter off-line e enviar arquivo |
+| 🏷️ | **Marcas de estado** | Só na nuvem, neste computador, mantido off-line ou enviando — ao lado de cada arquivo e pasta |
+| 📊 | **Painel** | Velocidades, fila de envio, progresso do mapa, cache, espaço usado no Google, atividade, busca, envio de arquivos e limites de velocidade |
 
-### Só no Linux
+Documentos, Planilhas e Apresentações Google aparecem como atalhos que abrem no navegador.
+
+### 🐧 Só no Linux
 
 - Pasta montada em `~/GCP-Drive/<e-mail>`, usável por qualquer programa e pelo terminal.
-- Menu e marcas de estado no Dolphin (KDE Plasma 6), Nautilus e Nemo. As marcas do Dolphin vêm de um plugin do KDE Frameworks 6 instalado com o pacote; em distribuições com Qt mais antigo que o da compilação, o Dolphin não carrega o plugin e as pastas funcionam sem as marcas.
+- Menu e marcas de estado no **Dolphin** (KDE Plasma 6), **Nautilus** e **Nemo**.
 
-### Só no Windows
+### 🪟 Só no Windows
 
-- Integração com o Explorador de Arquivos: a conta aparece no painel de navegação, com os ícones de estado do Windows (na nuvem, neste dispositivo, sincronizando).
+- A conta aparece no painel de navegação do **Explorador de Arquivos**, com os ícones de estado do Windows.
 - **Sempre manter neste dispositivo** e **Liberar espaço** no botão direito, como no OneDrive.
-- O submenu **GCP-Drive** aparece só para itens dentro da pasta GCP-Drive. No Windows 11 ele pode ficar em **Mostrar mais opções**, conforme a versão do Windows.
-- Painel com o mesmo desenho do Linux: início, atividade, notificações, contas, preferências, espaço usado e apoio ao projeto.
-- Instalação só para o seu usuário, sem pedir senha de administrador, e desinstalação limpa em **Aplicativos instalados**.
+- Instalação só para o seu usuário, sem senha de administrador, e desinstalação limpa em **Aplicativos instalados**.
 
-| Compartilhar pelo menu GCP-Drive | Preferências |
-|---|---|
-| ![Janela de compartilhamento com pessoas de exemplo](docs/images/janela-compartilhar.png) | ![Preferências do painel do Windows](docs/images/painel-windows-preferencias.png) |
+## ⬇️ Download e instalação
 
-*Telas do painel do Windows com dados de exemplo.*
+Baixe o arquivo do seu sistema na [página da última versão](https://github.com/cliqueprojeto/GCP-Drive/releases/latest).
 
-## Como instalar
+| Sistema | Arquivo | Como instalar |
+|---|---|---|
+| **Windows 10 e 11 (64 bits)** | `GCP-Drive-x.y.z-instalador.exe` | Dê dois cliques e avance; o GCP-Drive abre sozinho e passa a iniciar com o Windows. |
+| **Arch, Manjaro, BigLinux** | `gcp-drive-x.y.z-1-x86_64.pkg.tar.zst` | Abra pelo Pamac ou use o terminal (abaixo). |
+| **Debian, Ubuntu, Mint** | `gcp-drive_x.y.z-1_amd64.deb` | Dê dois cliques e escolha **Instalar**. |
+| **Fedora** | `gcp-drive-x.y.z-1.x86_64.rpm` | Dê dois cliques e escolha **Instalar**. |
 
-### Windows
+Depois, abra **GCP-Drive** no menu de aplicativos, categoria Internet.
 
-1. Baixe `GCP-Drive-0.5.2-instalador.exe`.
-2. O navegador pode avisar que o arquivo "não é baixado com frequência". Escolha **Manter**.
-3. Ao abrir o instalador, o Windows pode mostrar a tela azul **"O Windows protegeu o computador"**. Clique em **Mais informações** e depois em **Executar assim mesmo**.
-4. Siga o instalador. O GCP-Drive abre sozinho e passa a iniciar junto com o Windows.
+<details>
+<summary><b>Instalar pelo terminal (Linux)</b></summary>
 
-O aviso do passo 3 aparece porque o instalador não tem assinatura digital, um certificado pago que programas gratuitos geralmente não têm. Não é sinal de vírus: o código está neste repositório e o instalador é gerado a partir dele, de forma automática, pelo GitHub.
+```bash
+# Arch / Manjaro / BigLinux
+sudo pacman -U ./gcp-drive-*-x86_64.pkg.tar.zst
 
-### Linux
+# Debian / Ubuntu / Mint
+sudo apt install ./gcp-drive_*_amd64.deb
 
-Baixe o pacote da sua distribuição e, na pasta do download, instale:
-
-```sh
-sudo apt install ./gcp-drive_0.5.2-1_amd64.deb
+# Fedora
+sudo dnf install ./gcp-drive-*.x86_64.rpm
 ```
+</details>
 
-```sh
-sudo dnf install ./gcp-drive-0.5.2-1.x86_64.rpm
+<details>
+<summary><b>Avisos no primeiro uso (Windows)</b></summary>
+
+O navegador pode avisar que o arquivo "não é baixado com frequência" — escolha **Manter**. Ao abrir, o Windows pode mostrar **"O Windows protegeu o computador"**: clique em **Mais informações → Executar assim mesmo**. O aviso aparece porque o instalador não tem um certificado pago de assinatura; o código está neste repositório e o instalador é gerado a partir dele, automaticamente, pelo GitHub.
+</details>
+
+<details>
+<summary><b>Atualizar</b></summary>
+
+- **Windows:** rode o instalador novo por cima; ele fecha o GCP-Drive, troca os arquivos e o abre de novo.
+- **Linux:** instale o pacote novo por cima. A partir da 0.5.2, o painel percebe que o serviço ainda é o antigo e oferece reiniciá-lo (salve e feche antes os arquivos abertos). Quem vem da 0.5.0 ou da 0.5.1 precisa, só desta vez, sair da sessão e entrar de novo.
+</details>
+
+<details>
+<summary><b>Verificar a integridade do download</b></summary>
+
+Cada versão traz os códigos SHA-256 dos arquivos. Para conferir:
+
+```bash
+sha256sum gcp-drive_*_amd64.deb
 ```
+</details>
 
-```sh
-sudo pacman -U ./gcp-drive-0.5.2-1-x86_64.pkg.tar.zst
-```
-
-Use só a linha do seu sistema: a primeira é para Debian, Ubuntu e Mint; a segunda, para Fedora; a terceira, para Arch, Manjaro e BigLinux. Depois abra **GCP-Drive** no menu de aplicativos, categoria Internet.
-
-### Atualizar
-
-- **Windows:** rode o instalador novo por cima. Ele fecha o GCP-Drive, troca os arquivos e o abre de novo.
-- **Linux:** instale o pacote novo por cima. A partir da 0.5.2, o painel percebe que o serviço ainda é o antigo e oferece reiniciá-lo (salve e feche antes os arquivos abertos). **Quem vem da 0.5.0 ou da 0.5.1** precisa, só desta vez, sair da sessão e entrar de novo, ou reiniciar o computador.
-
-## Conectar a sua conta do Google
+## 🔑 Conectar a sua conta do Google
 
 O Google exige que todo aplicativo que acessa o Drive tenha um cadastro. O GCP-Drive **não traz um cadastro pronto**: cada pessoa cria o seu, de graça, na própria Conta do Google. Leva cerca de 10 minutos, é feito uma vez só e o arquivo do cadastro fica apenas no seu computador.
 
-**[Passo a passo ilustrado para criar o cadastro](docs/CADASTRO-GOOGLE.md)**
+**[Passo a passo ilustrado para criar o cadastro →](docs/CADASTRO-GOOGLE.md)**
 
-![Guia ilustrado do cadastro no Google](docs/images/guia-cadastro.png)
+<details>
+<summary><b>O aviso "O Google não verificou este app"</b></summary>
 
-### O aviso "O Google não verificou este app"
-
-No primeiro login, o Google mostra esse aviso. **Ele é esperado e não indica problema.** Aparece porque o cadastro é seu e não passou pela verificação do Google, um processo pago e voltado a empresas. Para continuar:
+No primeiro login, o Google mostra esse aviso. **Ele é esperado e não indica problema**: aparece porque o cadastro é seu e não passou pela verificação do Google (um processo pago, voltado a empresas). Para continuar:
 
 1. Clique em **Avançado**.
 2. Clique em **Acessar GCP-Drive (não seguro)**.
 3. Confira a conta e clique em **Continuar**.
 4. **Marque a caixa** de acesso aos arquivos do Google Drive e clique em **Continuar**.
 
-O "desenvolvedor" citado no aviso é o e-mail de quem criou o cadastro, ou seja, o seu. O acesso é concedido ao seu próprio cadastro, no seu computador.
+O "desenvolvedor" citado no aviso é o e-mail de quem criou o cadastro, ou seja, o seu.
+</details>
 
-## Segurança e privacidade
+## 🖼️ Telas
 
-- **Código aberto.** Todo o código do aplicativo está neste repositório, em [`native/`](native/), para quem quiser auditar.
-- **Sem chaves no repositório.** O repositório e os instaladores não contêm cadastros do Google, senhas nem logins de ninguém.
-- **Logins só no seu computador.** As autorizações das contas ficam em arquivos privados do seu usuário e são usadas apenas para falar com o Google.
-- **Sem coleta de dados.** O GCP-Drive não tem servidor próprio, telemetria nem anúncios.
-- O cache de leitura fica na sua pasta de usuário, sem criptografia adicional; use a criptografia de disco do sistema se o computador for compartilhado.
+> As telas foram geradas a partir do painel, com contas e arquivos de exemplo.
 
-## O que foi testado
+| Compartilhar pelo menu GCP-Drive | Preferências |
+|---|---|
+| <img src="docs/images/janela-compartilhar.png" alt="Janela de compartilhamento com pessoas de exemplo" /> | <img src="docs/images/painel-windows-preferencias.png" alt="Preferências do painel" /> |
+| **Guia do cadastro no Google** | |
+| <img src="docs/images/guia-cadastro.png" alt="Guia ilustrado do cadastro no Google" /> | |
 
-O registro completo, com o que foi e o que não foi executado, está em [docs/VALIDACAO.md](docs/VALIDACAO.md). Em resumo:
+## 🔐 Segurança e privacidade
 
-- **Linux:** usado no BigLinux/KDE com contas reais (leitura, gravação e instalação do pacote `.pkg.tar.zst`). Os pacotes `.deb` e `.rpm` foram conferidos por dentro, mas ainda não instalados no Debian/Ubuntu e no Fedora. A janela que oferece o reinício depois de uma atualização (0.5.2) ainda não foi vista numa área de trabalho.
-- **Windows:** os testes automáticos rodam no Windows Server do GitHub contra um Google Drive simulado, incluindo instalar, atualizar e desinstalar. Num Windows 11 em português, com as contas reais do autor, o instalador 0.5.1 foi aplicado por cima da 0.5.0, o submenu GCP-Drive ficou limitado à pasta GCP-Drive e a ação "Copiar link" funcionou numa pasta real. Ainda faltam: ver o submenu pelo botão direito no Explorador, as demais ações do menu com contas reais, o painel aberto pelo ícone ao lado do relógio e o Windows 10.
-- **Capturas:** as telas desta página foram geradas a partir do painel desta versão, num navegador, com dados de exemplo; não são fotos de uma área de trabalho do Windows.
+- **Código aberto**: todo o código do aplicativo está neste repositório, em [`native/`](native/), para quem quiser auditar.
+- **Sem chaves no repositório**: nem o repositório nem os instaladores contêm cadastros do Google, senhas ou logins de ninguém.
+- **Logins só no seu computador**: as autorizações ficam em arquivos privados do seu usuário e são usadas apenas para falar com o Google.
+- **Sem coleta de dados**: sem servidor próprio, telemetria ou anúncios.
+- O cache de leitura fica na sua pasta de usuário, sem criptografia adicional; use a criptografia de disco do sistema em computadores compartilhados.
 
-É uma versão nova: comece com arquivos que tenham cópia e [relate problemas](https://github.com/cliqueprojeto/GCP-Drive/issues), sem enviar dados pessoais.
+<details>
+<summary><b>O que foi testado</b></summary>
 
-## Para quem desenvolve
+O registro completo está em [docs/VALIDACAO.md](docs/VALIDACAO.md). Em resumo: no **Linux**, uso real no BigLinux/KDE com contas reais (os pacotes `.deb` e `.rpm` foram conferidos por dentro, mas ainda não instalados no Debian/Ubuntu e no Fedora); no **Windows**, testes automáticos no GitHub contra um Drive simulado (instalar, atualizar e desinstalar) e verificações num Windows 11 em português com contas reais. É uma versão nova: comece com arquivos que tenham cópia e [relate problemas](https://github.com/cliqueprojeto/GCP-Drive/issues), sem enviar dados pessoais.
+</details>
 
-O aplicativo atual é o motor em Go da pasta [`native/`](native/README.md), com FUSE no Linux e a API de Arquivos na Nuvem no Windows. A raiz do repositório guarda também o cliente anterior, em Electron, que não é mais distribuído.
+## 🛠️ Desenvolvimento
 
-```sh
-cd native
+```bash
+git clone https://github.com/cliqueprojeto/GCP-Drive.git
+cd GCP-Drive/native
 go vet ./... && go test -race ./...
 ./package.sh
 ```
 
-Veja [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e os [componentes de terceiros](THIRD_PARTY_NOTICES.md).
+O aplicativo atual é o motor em Go da pasta [`native/`](native/README.md), com FUSE no Linux e a API de Arquivos na Nuvem no Windows. A raiz do repositório guarda também o cliente anterior, em Electron, que não é mais distribuído. Veja [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) e os [componentes de terceiros](THIRD_PARTY_NOTICES.md).
 
-## Apoie o projeto
+**Tecnologias:** Go · FUSE (Linux) · Cloud Files API (Windows) · Google Drive API · plugins KDE Frameworks 6, Nautilus e Nemo.
 
-O GCP-Drive é gratuito e o apoio é voluntário: PIX pelo painel do aplicativo ou [contribuição via Stripe](https://donate.stripe.com/fZu4gzeBSfhbd7451F6Ri00).
+## ❤️ Apoie o projeto
+
+O GCP-Drive é gratuito e sem anúncios. Se ele ajuda no seu trabalho, considere apoiar o desenvolvimento — também pelo painel do aplicativo:
+
+| PIX (Brasil) | Stripe (internacional) |
+|---|---|
+| <img src="docs/pix-qrcode.png" width="200" alt="QR Code PIX" /> | [**Contribuir via Stripe →**](https://donate.stripe.com/fZu4gzeBSfhbd7451F6Ri00) |
+| <details><summary>Código PIX copia e cola</summary><code>00020126850014br.gov.bcb.pix0136e474b71b-7491-4eac-992f-632652e5a4eb0223DEV GESTAO CULTURAL PRO5204000053039865802BR5915BRUNO ALBERTINI6006BRASIL62200516ChromeExtensions63042B27</code></details> | Qualquer valor, checkout seguro. |
+
+O apoio é voluntário: todas as funções estão disponíveis sem contribuição.
+
+## 📄 Licença
+
+**Software livre** sob a [GNU General Public License v3.0](LICENSE): você pode redistribuí-lo e modificá-lo nesses termos. Ele é distribuído na esperança de ser útil, mas **sem nenhuma garantia**. Os componentes de terceiros mantêm suas próprias licenças, listadas em [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Desenvolvido por **Bruno Albertini** · [Gestão Cultural Pro](https://www.gestaoculturalpro.com.br).
+
+---
+
+## 🇺🇸 English
+
+**GCP-Drive** turns your Google Drive into a regular folder on your computer, on Linux and Windows. Files show up instantly and are only downloaded when you open them.
+
+- **Multiple Google accounts**, each in its own folder, with My Drive, Shared with me and shared drives.
+- **Files on demand:** only the needed parts are downloaded; large videos start playing before the download ends.
+- **Account map and read cache:** folders open without waiting for the internet; files you already opened reopen instantly.
+- **Edit in place** with any app; changes are uploaded seconds later as a new version. Concurrent edits are kept as copies instead of being overwritten.
+- **Offline:** pin files and folders to keep them available without internet.
+- **Right-click menu:** ask Gemini, open in the cloud, copy link, share, add shortcut, keep offline. Status badges in Dolphin, Nautilus, Nemo and Windows Explorer.
+- **Dashboard** with speeds, upload queue, cache, storage used, activity, search and speed limits.
+- **Privacy:** the app talks only to Google — no GCP-Drive servers, telemetry or ads. You create your own free Google Cloud credentials ([step-by-step guide, in Portuguese](docs/CADASTRO-GOOGLE.md)).
+
+Download the installer for your system from the [latest release](https://github.com/cliqueprojeto/GCP-Drive/releases/latest). Interface in Portuguese. Free software under the [GPL-3.0](LICENSE). Developed by **Bruno Albertini** · [Gestão Cultural Pro](https://www.gestaoculturalpro.com.br).
+
+## 🇪🇸 Español
+
+**GCP-Drive** convierte tu Google Drive en una carpeta normal del ordenador, en Linux y Windows. Los archivos aparecen al instante y solo se descargan cuando los abres.
+
+- **Varias cuentas de Google**, cada una en su carpeta, con Mi unidad, Compartidos conmigo y unidades compartidas.
+- **Archivos bajo demanda:** solo se descargan las partes necesarias; los vídeos grandes empiezan a reproducirse antes de terminar la descarga.
+- **Mapa de la cuenta y caché de lectura:** las carpetas abren sin esperar a internet y los archivos ya abiertos se reabren al instante.
+- **Edición directa** con cualquier aplicación; los cambios se suben como nueva versión. Las ediciones simultáneas se guardan como copia.
+- **Sin conexión:** fija archivos y carpetas para tenerlos disponibles sin internet.
+- **Menú del botón derecho:** preguntar a Gemini, abrir en la nube, copiar enlace, compartir y mantener sin conexión, con marcas de estado en Dolphin, Nautilus, Nemo y el Explorador de Windows.
+- **Privacidad:** la aplicación habla solo con Google — sin servidores propios, telemetría ni anuncios. Creas tus propias credenciales gratuitas de Google Cloud.
+
+Descarga el instalador de tu sistema en la [última versión](https://github.com/cliqueprojeto/GCP-Drive/releases/latest). Interfaz en portugués. Software libre bajo la [GPL-3.0](LICENSE). Desarrollado por **Bruno Albertini** · [Gestão Cultural Pro](https://www.gestaoculturalpro.com.br).
+
+---
+
+<div align="center">
+
+Desenvolvido por **[Bruno Albertini | Gestão Cultural Pro](https://www.gestaoculturalpro.com.br)**
+
+<sub>Série GCP · <a href="https://github.com/cliqueprojeto">github.com/cliqueprojeto</a></sub>
+
+</div>
