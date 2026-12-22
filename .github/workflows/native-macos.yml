@@ -6,7 +6,7 @@ on:
       - 'native/**'
       - '.github/workflows/native-macos.yml'
 permissions:
-  contents: write
+  contents: read
 jobs:
   mac:
     strategy:
@@ -59,12 +59,3 @@ jobs:
             }
           }
           build_image "$(uname -m)"
-
-      - name: Anexar DMGs ao rascunho de testes
-        if: github.ref == 'refs/heads/macos-native' && matrix.runner != 'macos-26'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=v$(sed -n 's/^const version = "\(.*\)"$/\1/p' account.go)
-          test "$(gh release view "$tag" --json isDraft -q .isDraft)" = true
-          gh release upload "$tag" ../.local/installers/*/*.dmg --clobber
