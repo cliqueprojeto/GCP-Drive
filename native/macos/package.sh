@@ -3,7 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export MACOSX_DEPLOYMENT_TARGET=13.0
 version=$(sed -n 's/^const version = "\(.*\)"$/\1/p' account.go)
-arch=$(uname -m)
+arch=${1:-$(uname -m)}
+case "$arch" in
+    x86_64) export GOARCH=amd64 ;;
+    arm64) export GOARCH=arm64 ;;
+    *) exit 2 ;;
+esac
 out="$PWD/../.local/installers/$version"
 stage=$(mktemp -d /tmp/gcp-build.XXXXXXXX)
 app="$stage/image/GCP-Drive.app"
@@ -40,9 +45,14 @@ ln -s /Applications "$stage/image/Applications"
 dmg="$out/GCP-Drive-$version-$arch.dmg"
 hdiutil create -ov -format UDZO -volname GCP-Drive -srcfolder "$stage/image" "$dmg"
 hdiutil verify "$dmg"
+if [ "$arch" != "$(uname -m)" ]; then
+    lipo -verify_arch "$arch" "$bin/GCP-Drive"
+    lipo -verify_arch "$arch" "$bin/gcp-drive"
+    exit 0
+fi
 hdiutil attach -readonly -nobrowse -mountpoint "$stage/mnt" "$dmg"
 trap 'hdiutil detach "$stage/mnt"' EXIT
 export HOME="$stage/profile" GCP_DRIVE_STATE="$stage/state"
-mkdir -p "$HOME"
+mkdir -p "$HOME" "$GCP_DRIVE_STATE"
 "$stage/mnt/GCP-Drive.app/Contents/MacOS/GCP-Drive" --smoke-test
 shasum -a 256 "$dmg"

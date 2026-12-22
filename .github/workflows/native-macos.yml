@@ -44,7 +44,22 @@ jobs:
           ./gcp-drive quit
           wait "$pid"
       - name: Compilar painel e testar imagem de disco
-        run: bash macos/package.sh
+        run: |
+          set -eo pipefail
+          build_image() {
+            bash -x macos/package.sh "$1" > "$RUNNER_TEMP/build.log" 2>&1 || {
+              tail -40 "$RUNNER_TEMP/build.log"
+              python3 - "$RUNNER_TEMP/build.log" <<'PY'
+          import sys
+          log = open(sys.argv[1]).read().splitlines()
+          for line in ([l for l in log if "error:" in l] + log[-10:])[:15]:
+              print("::error::" + line.replace("%", "%25")[:300])
+          PY
+              exit 1
+            }
+          }
+          build_image "$(uname -m)"
+          if [ "$(uname -m)" = x86_64 ]; then build_image arm64; fi
       - uses: actions/upload-artifact@v4
         with:
           name: GCP-Drive-${{ matrix.runner }}
