@@ -15,8 +15,9 @@ app="$stage/image/GCP-Drive.app"
 bin="$app/Contents/MacOS"
 res="$app/Contents/Resources"
 mkdir -p "$bin" "$res" "$out" "$stage/AppIcon.iconset"
-CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$bin/gcp-drive" .
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o "$bin/gcp-drive-core" .
 swiftc -parse-as-library -target "$arch-apple-macosx13.0" -O macos/Drive.swift -o "$bin/GCP-Drive"
+if [ "$arch" = "$(uname -m)" ]; then test "$("$bin/gcp-drive-core" version)" = "GCP-Drive $version"; fi
 for size in 16 32 128 256 512; do
     sips -z "$size" "$size" ../assets/icon.png --out "$stage/AppIcon.iconset/icon_${size}x${size}.png" >/dev/null
     sips -z "$((size*2))" "$((size*2))" ../assets/icon.png --out "$stage/AppIcon.iconset/icon_${size}x${size}@2x.png" >/dev/null
@@ -38,7 +39,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 plutil -lint "$app/Contents/Info.plist"
-codesign --force --sign - "$bin/gcp-drive"
+codesign --force --sign - "$bin/gcp-drive-core"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 ln -s /Applications "$stage/image/Applications"
@@ -47,7 +48,7 @@ hdiutil create -ov -format UDZO -volname GCP-Drive -srcfolder "$stage/image" "$d
 hdiutil verify "$dmg"
 if [ "$arch" != "$(uname -m)" ]; then
     lipo -verify_arch "$arch" "$bin/GCP-Drive"
-    lipo -verify_arch "$arch" "$bin/gcp-drive"
+    lipo -verify_arch "$arch" "$bin/gcp-drive-core"
     exit 0
 fi
 hdiutil attach -readonly -nobrowse -mountpoint "$stage/mnt" "$dmg"

@@ -15,7 +15,7 @@ struct Account: Decodable, Identifiable {
 enum Engine {
     static func process(_ args: [String]) -> Process {
         let p = Process()
-        p.executableURL = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("gcp-drive")
+        p.executableURL = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("gcp-drive-core")
         p.arguments = args
         return p
     }

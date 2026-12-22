@@ -52,7 +52,7 @@ jobs:
               python3 - "$RUNNER_TEMP/build.log" <<'PY'
           import sys
           log = open(sys.argv[1]).read().splitlines()
-          for line in ([l for l in log if "error:" in l] + log[-10:])[:15]:
+          for line in ([l for l in log if "error:" in l] + [l for l in log if "Verificando" in l or "Lendo" in l] + log[-10:])[:15]:
               print("::error::" + line.replace("%", "%25")[:300])
           PY
               exit 1
