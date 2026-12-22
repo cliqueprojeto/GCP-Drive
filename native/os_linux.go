@@ -98,3 +98,17 @@ func diskFree(path string) (int64, bool) {
 	}
 	return int64(st.Bavail) * int64(st.Bsize), true
 }
+
+func linkContent(it *Item) []byte {
+	icon := "x-office-document"
+	switch {
+	case strings.HasSuffix(it.Mime, "spreadsheet"):
+		icon = "x-office-spreadsheet"
+	case strings.HasSuffix(it.Mime, "presentation"):
+		icon = "x-office-presentation"
+	case strings.HasSuffix(it.Mime, "form"), strings.HasSuffix(it.Mime, "site"), strings.HasSuffix(it.Mime, "map"):
+		icon = "text-html"
+	}
+	name := strings.NewReplacer("\n", " ", "\r", " ").Replace(it.Name)
+	return []byte("[Desktop Entry]\nType=Link\nName=" + name + "\nURL=" + it.Link + "\nIcon=" + icon + "\n")
+}

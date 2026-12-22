@@ -1,0 +1,45 @@
+name: Native macOS
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'native/**'
+      - '.github/workflows/native-macos.yml'
+permissions:
+  contents: read
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: native/go.mod
+          cache-dependency-path: native/go.sum
+      - run: sw_vers && uname -m && go mod verify && go vet ./... && go test -count=1 -v ./...
+      - name: Serviço com perfil temporário
+        run: |
+          set -eu
+          go build -o "$RUNNER_TEMP/gcp-drive" .
+          export GCP_DRIVE_STATE="$(mktemp -d /tmp/gcp.XXXXXXXX)"
+          export HOME="$GCP_DRIVE_STATE"
+          cd "$RUNNER_TEMP"
+          ./gcp-drive daemon &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if ./gcp-drive status > accounts.json; then break; fi
+            sleep 1
+          done
+          python3 -c 'import json; assert json.load(open("accounts.json")) == []'
+          ./gcp-drive settings
+          ./gcp-drive quit
+          wait "$pid"
