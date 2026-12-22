@@ -576,6 +576,14 @@ func main() {
 	var out string
 	var err error
 	switch args[0] {
+	case "check-update":
+		out, err = update("")
+	case "install-update":
+		if len(args) != 2 || !stableTag.MatchString(args[1]) {
+			err = errors.New("Informe a versão confirmada.")
+		} else {
+			out, err = update(args[1])
+		}
 	case "version", "--version":
 		out = "GCP-Drive " + version
 	case "daemon":

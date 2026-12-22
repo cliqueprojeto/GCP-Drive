@@ -292,7 +292,29 @@ class Dashboard(Gtk.Application):
         except Exception as error:
             startup_error("Não foi possível registrar o ícone na bandeja.", error)
         self.ensure_refresh()
+        GLib.timeout_add_seconds(45, self.first_update_check)
         return GLib.SOURCE_REMOVE
+
+    def first_update_check(self):
+        self.check_release()
+        GLib.timeout_add_seconds(86400, self.check_release)
+        return GLib.SOURCE_REMOVE
+
+    def check_release(self):
+        def installed(result, error):
+            if error:
+                message(self.window, "Não foi possível atualizar", error, True)
+            else:
+                self.restart_service()
+
+        def checked(result, error):
+            tag = (result or "").strip()
+            if not error and tag and confirm(self.window, "GCP-Drive " + tag + " disponível",
+                    "Salve os arquivos abertos. Deseja baixar e instalar agora? O sistema pedirá autorização."):
+                communicate(["install-update", tag], installed)
+
+        communicate(["check-update"], checked)
+        return GLib.SOURCE_CONTINUE
 
     def start_daemon(self):
         if self.daemon is None:

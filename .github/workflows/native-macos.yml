@@ -6,7 +6,7 @@ on:
       - 'native/**'
       - '.github/workflows/native-macos.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   mac:
     strategy:
@@ -60,6 +60,14 @@ jobs:
           }
           build_image "$(uname -m)"
           if [ "$(uname -m)" = x86_64 ]; then build_image arm64; fi
+      - name: Anexar DMGs ao rascunho de testes
+        if: github.ref == 'refs/heads/macos-native' && matrix.runner == 'macos-15-intel'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(sed -n 's/^const version = "\(.*\)"$/\1/p' account.go)
+          test "$(gh release view "$tag" --json isDraft -q .isDraft)" = true
+          gh release upload "$tag" ../.local/installers/*/*.dmg --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: GCP-Drive-${{ matrix.runner }}

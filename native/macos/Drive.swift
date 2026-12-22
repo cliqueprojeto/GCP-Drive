@@ -2,10 +2,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct Account: Decodable, Identifiable {
-    let ID, Email, Path, Problem, FileProblem: String
+    let id: String
+    let Email, Path, Problem, FileProblem: String
     let Mounted, Paused: Bool
     let Pending, Items: Int
-    var id: String { ID }
+    enum CodingKeys: String, CodingKey {
+        case id = "ID", Email, Path, Problem, FileProblem, Mounted, Paused, Pending, Items
+    }
 }
 
 enum Engine {
@@ -49,6 +52,24 @@ final class Model: ObservableObject {
     @Published var accounts: [Account] = []
     @Published var busy = false
     @Published var message = ""
+    @Published var available = ""
+    func checkRelease() async {
+        let data = await Task.detached { try? Engine.run(["check-update"]) }.value
+        if let data { available = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
+    }
+
+    func installRelease() {
+        guard !busy, !available.isEmpty else { return }
+        busy = true
+        let tag = available
+        Task {
+            defer { busy = false }
+            do {
+                _ = try await Task.detached { try Engine.run(["install-update", tag]) }.value
+                NSApp.terminate(nil)
+            } catch { message = error.localizedDescription }
+        }
+    }
     @Published var registered = false
     func perform(_ command: [String] = []) {
         guard !busy else { return }
@@ -83,6 +104,12 @@ struct Dashboard: View {
                 if model.busy { ProgressView().controlSize(.small) }
                 Button("Atualizar lista") { model.perform() }
             }
+            if !model.available.isEmpty {
+                HStack {
+                    Text("GCP-Drive \(model.available) disponível. Salve os arquivos abertos.")
+                    Button("Baixar e reiniciar") { model.installRelease() }.buttonStyle(.borderedProminent)
+                }
+            }
             if !FileManager.default.fileExists(atPath: "/Library/Filesystems/macfuse.fs/Contents/Resources/mount_macfuse") {
                 Link("Instale o macFUSE para abrir as pastas no Finder", destination: URL(string: "https://macfuse.github.io/")!)
             }
@@ -113,7 +140,7 @@ struct Dashboard: View {
                             NSWorkspace.shared.open(URL(fileURLWithPath: account.Path))
                         }.disabled(!account.Mounted)
                         Button(account.Paused ? "Retomar" : "Pausar") {
-                            model.perform(["pause", account.ID, account.Paused ? "off" : "on"])
+                            model.perform(["pause", account.id, account.Paused ? "off" : "on"])
                         }
                         Button("Desconectar…") { disconnect = account }.disabled(account.Pending > 0)
                     }.buttonStyle(.bordered)
@@ -125,10 +152,16 @@ struct Dashboard: View {
         }
         .disabled(model.busy).padding(24).frame(minWidth: 600, minHeight: 440)
         .onAppear { model.perform() }
+        .task {
+            while !Task.isCancelled {
+                await model.checkRelease()
+                do { try await Task.sleep(nanoseconds: 86_400_000_000_000) } catch { break }
+            }
+        }
         .onReceive(refresh) { _ in if model.message.isEmpty { model.perform() } }
         .alert(item: $disconnect) { account in
             Alert(title: Text("Desconectar \(account.Email)?"), message: Text("O cache local será removido. Seus arquivos continuam no Google Drive."),
-                  primaryButton: .destructive(Text("Desconectar")) { model.perform(["disconnect", account.ID]) },
+                  primaryButton: .destructive(Text("Desconectar")) { model.perform(["disconnect", account.id]) },
                   secondaryButton: .cancel(Text("Cancelar")))
         }
     }
@@ -137,7 +170,7 @@ struct Dashboard: View {
 @main
 struct Drive: App {
     init() {
-        if CommandLine.arguments.contains("--smoke-test") {
+        if CommandLine.arguments.contains("--smoke-test"), ProcessInfo.processInfo.environment["GCP_DRIVE_STATE"] != nil {
             do {
                 guard try Engine.connect().isEmpty else { exit(2) }
                 _ = try Engine.run(["settings"])

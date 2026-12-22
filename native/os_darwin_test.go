@@ -8,6 +8,9 @@ import (
 )
 
 func TestFinderLink(t *testing.T) {
+	if !localOnly(".DS_Store") || !localOnly("._notas") {
+		t.Fatal("Finder metadata would upload")
+	}
 	u := "https://docs.google.com/example?a=1&b=2"
 	d := xml.NewDecoder(strings.NewReader(string(linkContent(&Item{Link: u}))))
 	found := false

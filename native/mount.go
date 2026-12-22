@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"syscall"
@@ -333,6 +334,9 @@ func (m *Mount) materialize(ctx context.Context, id string, keep int64) (*Pendin
 
 // localOnly names are working files of editors; they stay on this computer.
 func localOnly(name string) bool {
+	if runtime.GOOS == "darwin" && (name == ".DS_Store" || strings.HasPrefix(name, "._")) {
+		return true
+	}
 	return strings.HasPrefix(name, ".~lock.") || strings.HasPrefix(name, "~$") || strings.HasPrefix(name, ".goutputstream-") ||
 		strings.HasPrefix(name, ".fuse_hidden") || strings.HasSuffix(name, "~") || strings.HasSuffix(name, ".part") ||
 		strings.HasSuffix(name, ".swp") || strings.HasSuffix(name, ".kate-swp") || strings.HasSuffix(name, ".crdownload") ||

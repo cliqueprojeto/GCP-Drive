@@ -140,6 +140,9 @@ func (d *Daemon) startDesktop() func() {
 	desk.panel = address
 	desk.mu.Unlock()
 	go d.tray()
+	if os.Getenv("GCP_DRIVE_STATE") == "" {
+		go watchUpdates(d.ctx)
+	}
 	if err := registerShellMenu(); err != nil {
 		// The folders work without the submenu; the activity list tells why it is missing.
 		for _, m := range d.list() {
