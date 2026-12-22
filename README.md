@@ -4,14 +4,14 @@
 
 # GCP-Drive
 
-**O seu Google Drive como uma pasta do computador: várias contas, arquivos sob demanda que só são baixados quando você abre, edição direta e modo off-line — no Linux e no Windows.**
+**O seu Google Drive como uma pasta do computador: várias contas, arquivos sob demanda que só são baixados quando você abre, edição direta e modo off-line — no Linux, no Windows e no macOS.**
 
-Livre · Gratuito · Sem servidores intermediários · Linux e Windows
+Livre · Gratuito · Sem servidores intermediários · Linux, Windows e macOS
 
 [![Última versão](https://img.shields.io/github/v/release/cliqueprojeto/GCP-Drive?label=vers%C3%A3o&color=8b5cf6)](https://github.com/cliqueprojeto/GCP-Drive/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/cliqueprojeto/GCP-Drive/total?color=4cc3f5)](https://github.com/cliqueprojeto/GCP-Drive/releases)
 [![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-34d399)](LICENSE)
-![Plataformas](https://img.shields.io/badge/Linux%20%C2%B7%20Windows-ec4899)
+![Plataformas](https://img.shields.io/badge/Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-ec4899)
 
 **[⬇️ Baixar](#️-download-e-instalação)** · **[✨ Recursos](#-recursos)** · **[🔑 Conectar conta](#-conectar-a-sua-conta-do-google)** · **[🖼️ Telas](#️-telas)** · **[🔐 Segurança](#-segurança-e-privacidade)** · **[📜 Versões](https://github.com/cliqueprojeto/GCP-Drive/releases)** · **[❤️ Apoie](#️-apoie-o-projeto)**
 
@@ -37,10 +37,11 @@ O aplicativo conversa **só com o Google**: os seus arquivos e logins não passa
 
 | Versão | Destaques |
 |---|---|
+| **0.6.0** | GCP-Drive para **macOS** com painel nativo, integração ao Finder via macFUSE e instaladores para Intel e Apple Silicon. O aplicativo avisa quando há uma atualização e verifica o arquivo antes de instalar. |
 | **0.5.2** | No Linux, o painel percebe que o serviço ainda é o antigo depois de atualizar e oferece reiniciá-lo |
 | **0.5.1** | Menu **GCP-Drive** do Explorador limitado aos itens dentro da pasta GCP-Drive; instalador aplicado por cima da versão anterior |
 
-As notas de cada versão estão nas [Releases](https://github.com/cliqueprojeto/GCP-Drive/releases).
+[Histórico de versões](https://github.com/cliqueprojeto/GCP-Drive/releases)
 
 ## ✨ Recursos
 
@@ -74,16 +75,28 @@ Documentos, Planilhas e Apresentações Google aparecem como atalhos que abrem n
 
 ## ⬇️ Download e instalação
 
-Baixe o arquivo do seu sistema na [página da última versão](https://github.com/cliqueprojeto/GCP-Drive/releases/latest).
+Para **Windows e Linux**, baixe o instalador na [página de versões públicas](https://github.com/cliqueprojeto/GCP-Drive/releases/latest). Para **macOS**, entre no GitHub com uma conta autorizada e acesse os [instaladores da versão 0.6.0](https://github.com/cliqueprojeto/GCP-Drive-Releases/releases/tag/v0.6.0).
 
 | Sistema | Arquivo | Como instalar |
 |---|---|---|
+| **macOS · Apple Silicon (série M)** | `GCP-Drive-0.6.0-arm64.dmg` | Abra o DMG e arraste o GCP-Drive para **Aplicativos**. |
+| **macOS · Intel** | `GCP-Drive-0.6.0-x86_64.dmg` | Abra o DMG e arraste o GCP-Drive para **Aplicativos**. |
 | **Windows 10 e 11 (64 bits)** | `GCP-Drive-x.y.z-instalador.exe` | Dê dois cliques e avance; o GCP-Drive abre sozinho e passa a iniciar com o Windows. |
 | **Arch, Manjaro, BigLinux** | `gcp-drive-x.y.z-1-x86_64.pkg.tar.zst` | Abra pelo Pamac ou use o terminal (abaixo). |
 | **Debian, Ubuntu, Mint** | `gcp-drive_x.y.z-1_amd64.deb` | Dê dois cliques e escolha **Instalar**. |
 | **Fedora** | `gcp-drive-x.y.z-1.x86_64.rpm` | Dê dois cliques e escolha **Instalar**. |
 
-Depois, abra **GCP-Drive** no menu de aplicativos, categoria Internet.
+### Como instalar no Mac
+
+Em ** → Sobre Este Mac**, procure **Chip** ou **Processador**. Para chips Apple da série M, escolha **arm64**. Para processadores Intel, escolha **x86_64**.
+
+O aplicativo requer **macOS Ventura 13 ou posterior**, incluindo Sonoma 14, Sequoia 15 e Tahoe 26, em modelos compatíveis. A abertura foi verificada no Sequoia em Intel e Apple Silicon e no Tahoe em Apple Silicon.
+
+Abra o GCP-Drive pela pasta **Aplicativos**. O painel orienta a instalação do [macFUSE](https://macfuse.github.io/) para exibir as pastas no Finder e a conexão da conta Google. A versão 0.6.0 tem assinatura local e não é notarizada pela Apple. Se o macOS bloquear a abertura, consulte o [guia de instalação e permissões](https://github.com/cliqueprojeto/GCP-Drive-Releases#readme).
+
+### Linux
+
+Após a instalação, abra **GCP-Drive** no menu de aplicativos, categoria Internet.
 
 <details>
 <summary><b>Instalar pelo terminal (Linux)</b></summary>
@@ -200,7 +213,7 @@ Desenvolvido por **Bruno Albertini** · [Gestão Cultural Pro](https://www.gesta
 
 ## 🇺🇸 English
 
-**GCP-Drive** turns your Google Drive into a regular folder on your computer, on Linux and Windows. Files show up instantly and are only downloaded when you open them.
+**GCP-Drive** turns your Google Drive into a regular folder on your computer, on Linux, Windows and macOS (Intel and Apple Silicon). Files show up instantly and are only downloaded when you open them.
 
 - **Multiple Google accounts**, each in its own folder, with My Drive, Shared with me and shared drives.
 - **Files on demand:** only the needed parts are downloaded; large videos start playing before the download ends.
@@ -215,7 +228,7 @@ Download the installer for your system from the [latest release](https://github.
 
 ## 🇪🇸 Español
 
-**GCP-Drive** convierte tu Google Drive en una carpeta normal del ordenador, en Linux y Windows. Los archivos aparecen al instante y solo se descargan cuando los abres.
+**GCP-Drive** convierte tu Google Drive en una carpeta normal del ordenador, en Linux, Windows y macOS (Intel y Apple Silicon). Los archivos aparecen al instante y solo se descargan cuando los abres.
 
 - **Varias cuentas de Google**, cada una en su carpeta, con Mi unidad, Compartidos conmigo y unidades compartidas.
 - **Archivos bajo demanda:** solo se descargan las partes necesarias; los vídeos grandes empiezan a reproducirse antes de terminar la descarga.
