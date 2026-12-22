@@ -43,3 +43,10 @@ jobs:
           ./gcp-drive settings
           ./gcp-drive quit
           wait "$pid"
+      - name: Compilar painel e testar imagem de disco
+        run: bash macos/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GCP-Drive-${{ matrix.runner }}
+          path: .local/installers/*/*.dmg
+          if-no-files-found: error
