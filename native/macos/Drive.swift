@@ -23,9 +23,10 @@ enum Engine {
     static func run(_ args: [String]) throws -> Data {
         let p = process(args)
         let output = Pipe()
-        p.standardOutput = output
-        p.standardError = output
+        p.standardOutput = output.fileHandleForWriting
+        p.standardError = output.fileHandleForWriting
         try p.run()
+        output.fileHandleForWriting.closeFile()
         let data = output.fileHandleForReading.readDataToEndOfFile()
         p.waitUntilExit()
         guard p.terminationStatus == 0 else {
@@ -38,6 +39,9 @@ enum Engine {
     static func connect() throws -> [Account] {
         if (try? run(["status"])) == nil {
             let service = process(["daemon"])
+            service.standardInput = FileHandle.nullDevice
+            service.standardError = FileHandle.nullDevice
+            service.standardOutput = FileHandle.nullDevice
             try service.run()
             for _ in 0..<50 {
                 if (try? run(["status"])) != nil { break }
@@ -220,17 +224,24 @@ struct Dashboard: View {
 
 @main
 struct Drive: App {
-    init() {
-        if CommandLine.arguments.contains("--smoke-test"), ProcessInfo.processInfo.environment["GCP_DRIVE_STATE"] != nil {
-            do {
-                guard try Engine.connect().isEmpty else { exit(2) }
-                _ = try Engine.run(["settings"])
-                _ = try Engine.run(["quit"])
-                exit(0)
-            } catch { print(error); exit(1) }
-        }
-    }
     var body: some Scene {
-        Window("GCP-Drive", id: "drive") { Dashboard() }
+        Window("GCP-Drive", id: "drive") {
+            if CommandLine.arguments.contains("--smoke-test"), ProcessInfo.processInfo.environment["GCP_DRIVE_STATE"] != nil {
+                Text("Verificando o serviço…").task {
+                    do {
+                        try await Task.detached {
+                            FileHandle.standardError.write(Data("Verificando contas\n".utf8))
+                            guard try Engine.connect().isEmpty else { exit(2) }
+                            FileHandle.standardError.write(Data("Lendo preferências\n".utf8))
+                            _ = try Engine.run(["settings"])
+                            _ = try Engine.run(["quit"])
+                        }.value
+                        exit(0)
+                    } catch { print(error); exit(1) }
+                }
+            } else {
+                Dashboard()
+            }
+        }
     }
 }

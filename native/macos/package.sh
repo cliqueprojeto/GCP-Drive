@@ -56,6 +56,14 @@ export HOME="$stage/profile" GCP_DRIVE_STATE="$stage/state"
 mkdir -p "$HOME" "$GCP_DRIVE_STATE"
 python3 - "$stage/mnt/GCP-Drive.app/Contents/MacOS/GCP-Drive" <<'PY'
 import subprocess, sys
-subprocess.run([sys.argv[1], "--smoke-test"], check=True, timeout=35)
+with subprocess.Popen([sys.argv[1], "--smoke-test"]) as panel:
+    try:
+        result = panel.wait(timeout=35)
+    except subprocess.TimeoutExpired:
+        print("Tempo excedido ao abrir o painel", flush=True)
+        panel.kill()
+        raise
+    if result:
+        raise SystemExit(result)
 PY
 shasum -a 256 "$dmg"
