@@ -47,7 +47,7 @@ jobs:
         run: |
           set -eo pipefail
           build_image() {
-            bash -x macos/package.sh "$1" > "$RUNNER_TEMP/build.log" 2>&1 || {
+            bash -x macos/package.sh "$1" 2>&1 | tee "$RUNNER_TEMP/build.log" || {
               tail -40 "$RUNNER_TEMP/build.log"
               python3 - "$RUNNER_TEMP/build.log" <<'PY'
           import sys
@@ -59,17 +59,12 @@ jobs:
             }
           }
           build_image "$(uname -m)"
-          if [ "$(uname -m)" = x86_64 ]; then build_image arm64; fi
+
       - name: Anexar DMGs ao rascunho de testes
-        if: github.ref == 'refs/heads/macos-native' && matrix.runner == 'macos-15-intel'
+        if: github.ref == 'refs/heads/macos-native' && matrix.runner != 'macos-26'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag=v$(sed -n 's/^const version = "\(.*\)"$/\1/p' account.go)
           test "$(gh release view "$tag" --json isDraft -q .isDraft)" = true
           gh release upload "$tag" ../.local/installers/*/*.dmg --clobber
-      - uses: actions/upload-artifact@v4
-        with:
-          name: GCP-Drive-${{ matrix.runner }}
-          path: .local/installers/*/*.dmg
-          if-no-files-found: error

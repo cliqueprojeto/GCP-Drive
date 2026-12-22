@@ -1,4 +1,5 @@
 import SwiftUI
+import ServiceManagement
 import UniformTypeIdentifiers
 
 struct Account: Decodable, Identifiable {
@@ -52,10 +53,16 @@ final class Model: ObservableObject {
     @Published var accounts: [Account] = []
     @Published var busy = false
     @Published var message = ""
+    @Published var updateHint = ""
     @Published var available = ""
     func checkRelease() async {
         let data = await Task.detached { try? Engine.run(["check-update"]) }.value
-        if let data { available = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let data {
+            available = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+            updateHint = ""
+        } else {
+            updateHint = "Atualizações internas indisponíveis. Confira a conexão e o acesso do GitHub CLI ao repositório privado."
+        }
     }
 
     func installRelease() {
@@ -91,6 +98,60 @@ final class Model: ObservableObject {
     }
 }
 
+struct SetupGuide: View {
+    @ObservedObject var model: Model
+    @State private var launch = SMAppService.mainApp.status == .enabled
+    @State private var hasFuse = false
+    private func detect() {
+        hasFuse = FileManager.default.isExecutableFile(atPath: "/Library/Filesystems/macfuse.fs/Contents/Resources/mount_macfuse")
+        launch = SMAppService.mainApp.status == .enabled
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !hasFuse || model.accounts.contains(where: { $0.Problem.contains("macFUSE") }) {
+                Text("1. Permitir que o Finder mostre o Drive").font(.headline)
+                Text("O macFUSE cria a unidade virtual. Instale o componente oficial e aprove a extensão se o macOS solicitar. Se for preciso reiniciar, volte aqui em seguida.")
+                HStack {
+                    Link("Obter macFUSE", destination: URL(string: "https://macfuse.github.io/")!)
+                    Link("Privacidade e Segurança", destination: URL(string: "x-apple.systempreferences:com.apple.preference.security")!)
+                    Button("Verificar novamente") { detect(); model.perform() }
+                }
+            }
+            if !model.registered {
+                Text("2. Identificar o aplicativo no Google").font(.headline)
+                Text("Escolha o arquivo JSON do cadastro OAuth para computador. O arquivo fica neste Mac.")
+                Link("Como obter o arquivo", destination: URL(string: "https://github.com/cliqueprojeto/GCP-Drive/blob/main/docs/CADASTRO-GOOGLE.md")!)
+            }
+            if model.accounts.isEmpty {
+                Text("3. Conectar o Google Drive").font(.headline)
+                Text("O navegador abrirá o Google. Autorize o acesso para ler e salvar alterações nos arquivos da conta escolhida.").foregroundStyle(.secondary)
+            }
+            HStack {
+                Button("Importar JSON…") {
+                    let panel = NSOpenPanel()
+                    panel.allowedContentTypes = [.json]
+                    if panel.runModal() == .OK, let file = panel.url {
+                        model.perform(["registration", file.path])
+                    }
+                }
+                Button("Conectar conta") { model.perform(["login"]) }
+                    .buttonStyle(.borderedProminent).disabled(!model.registered || !hasFuse)
+                Spacer()
+                Toggle("Abrir ao iniciar a sessão", isOn: Binding(get: { launch }, set: { enabled in
+                    do {
+                        if enabled { try SMAppService.mainApp.register() }
+                        else { try SMAppService.mainApp.unregister() }
+                        if SMAppService.mainApp.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+                        detect()
+                    } catch { model.message = error.localizedDescription }
+                }))
+            }
+        }
+        .onAppear { detect() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in detect() }
+    }
+}
+
 struct Dashboard: View {
     @StateObject private var model = Model()
     @State private var disconnect: Account?
@@ -110,23 +171,13 @@ struct Dashboard: View {
                     Button("Baixar e reiniciar") { model.installRelease() }.buttonStyle(.borderedProminent)
                 }
             }
-            if !FileManager.default.fileExists(atPath: "/Library/Filesystems/macfuse.fs/Contents/Resources/mount_macfuse") {
-                Link("Instale o macFUSE para abrir as pastas no Finder", destination: URL(string: "https://macfuse.github.io/")!)
-            }
-            if !model.registered {
-                Text("Para começar, importe o cadastro OAuth do Google para aplicativos de computador.")
-                Link("Como criar o cadastro", destination: URL(string: "https://github.com/cliqueprojeto/GCP-Drive/blob/main/docs/CADASTRO-GOOGLE.md")!)
-            }
-            HStack {
-                Button("Importar JSON…") {
-                    let panel = NSOpenPanel()
-                    panel.allowedContentTypes = [.json]
-                    if panel.runModal() == .OK, let file = panel.url {
-                        model.perform(["registration", file.path])
-                    }
+            SetupGuide(model: model)
+            if !model.updateHint.isEmpty {
+                HStack {
+                    Text(model.updateHint).font(.caption)
+                    Button("Tentar de novo") { Task { await model.checkRelease() } }
+                    Link("Downloads", destination: URL(string: "https://github.com/cliqueprojeto/GCP-Drive-Releases/releases")!)
                 }
-                Button("Conectar conta") { model.perform(["login"]) }
-                    .buttonStyle(.borderedProminent).disabled(!model.registered)
             }
             if !model.message.isEmpty { Text(model.message).foregroundStyle(.red).textSelection(.enabled) }
             List(model.accounts) { account in
@@ -150,7 +201,7 @@ struct Dashboard: View {
             }
             Text("Bruno Albertini | Gestão Cultural Pro").font(.caption).foregroundStyle(.secondary)
         }
-        .disabled(model.busy).padding(24).frame(minWidth: 600, minHeight: 440)
+        .disabled(model.busy).padding(24).frame(minWidth: 640, minHeight: 580)
         .onAppear { model.perform() }
         .task {
             while !Task.isCancelled {

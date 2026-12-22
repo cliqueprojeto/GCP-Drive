@@ -5,21 +5,36 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
+
+	"context"
 	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
 	"strconv"
-	"strings"
+
 	"time"
 )
 
-const releaseAPI = "https://api.github.com/repos/cliqueprojeto/GCP-Drive/releases/latest"
-const releaseBase = "https://github.com/cliqueprojeto/GCP-Drive/releases/download/"
+const internalRepo = "cliqueprojeto/GCP-Drive-Releases"
+
+// GUI applications on macOS do not inherit the login shell's Homebrew PATH.
+func github(ctx context.Context, args ...string) *exec.Cmd {
+	bin := "gh"
+	if runtime.GOOS == "darwin" {
+		for _, file := range []string{"/opt/homebrew/bin/gh", "/usr/local/bin/gh"} {
+			if info, e := os.Stat(file); e == nil && info.Mode().IsRegular() {
+				bin = file
+				break
+			}
+		}
+	}
+	cmd := exec.CommandContext(ctx, bin, args...)
+	cmd.Env = append(os.Environ(), "GH_HOST=github.com", "GH_PROMPT_DISABLED=1", "GH_NO_UPDATE_NOTIFIER=1")
+	return cmd
+}
 
 var stableTag = regexp.MustCompile(`^v(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$`)
 
@@ -77,23 +92,6 @@ func (r githubRelease) selectAsset(kind, arch string) (updateAsset, error) {
 	}
 	return result, nil
 }
-func fetchRelease(url string, timeout time.Duration) (io.ReadCloser, error) {
-	c := http.Client{Timeout: timeout, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if len(via) > 5 || req.URL.Scheme != "https" || !(req.URL.Host == "github.com" || strings.HasSuffix(req.URL.Host, ".githubusercontent.com")) {
-			return errors.New("Redirecionamento inválido.")
-		}
-		return nil
-	}}
-	res, err := c.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	if res.StatusCode != 200 {
-		res.Body.Close()
-		return nil, fmt.Errorf("GitHub: HTTP %d", res.StatusCode)
-	}
-	return res.Body, nil
-}
 func (a updateAsset) save(body io.Reader, dest string) error {
 	f, err := os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0700)
 	if err != nil {
@@ -111,13 +109,14 @@ func (a updateAsset) save(body io.Reader, dest string) error {
 
 // Only install the exact stable release confirmed by the user. No download URL or local command comes from the caller.
 func update(confirmed string) (string, error) {
-	body, err := fetchRelease(releaseAPI, 20*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	data, err := github(ctx, "api", "--hostname", "github.com", "repos/"+internalRepo+"/releases/latest").Output()
 	if err != nil {
-		return "", err
+		return "", errors.New("Para receber atualizações internas, conecte o GitHub CLI à conta que tem acesso ao GCP-Drive-Releases.")
 	}
-	defer body.Close()
 	var r githubRelease
-	if err = json.NewDecoder(io.LimitReader(body, 2<<20)).Decode(&r); err != nil {
+	if err = json.Unmarshal(data, &r); err != nil {
 		return "", err
 	}
 	kind := packageType()
@@ -134,19 +133,29 @@ func update(confirmed string) (string, error) {
 	if a.Name == "" || confirmed != r.Tag {
 		return "", errors.New("A versão disponível mudou. Verifique novamente.")
 	}
-	stream, err := fetchRelease(releaseBase+r.Tag+"/"+a.Name, 10*time.Minute)
+	downloadCtx, stop := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer stop()
+	cmd := github(downloadCtx, "release", "download", r.Tag, "--repo", "github.com/"+internalRepo, "--pattern", a.Name, "--output", "-")
+	stream, err := cmd.StdoutPipe()
 	if err != nil {
 		return "", err
 	}
-	defer stream.Close()
 	dir, err := os.MkdirTemp("", "gcp-drive-update-")
 	if err != nil {
 		return "", err
 	}
 	path := filepath.Join(dir, a.Name)
-	if err = a.save(stream, path); err != nil {
+	if err = cmd.Start(); err != nil {
 		os.Remove(dir)
 		return "", err
+	}
+	saveErr := a.save(stream, path)
+	stream.Close()
+	waitErr := cmd.Wait()
+	if saveErr != nil || waitErr != nil {
+		os.Remove(path)
+		os.Remove(dir)
+		return "", errors.New("Falha ao baixar ou verificar o instalador interno.")
 	}
 	if kind == "windows" {
 		return "", exec.Command(path).Start()

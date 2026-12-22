@@ -67,6 +67,7 @@ jobs:
           bsdtar -xOf "$dir"/gcp-drive_*_amd64.deb data.tar.xz | bsdtar -tf - | grep -q 'x86_64-linux-gnu/qt6/plugins/kf6/overlayicon/gcpdriveoverlay.so'
           cat "$dir/SHA256SUMS.txt"
       - uses: actions/upload-artifact@v4
+        if: inputs.release_tag == ''
         continue-on-error: true
         with:
           name: gcp-drive-linux-packages

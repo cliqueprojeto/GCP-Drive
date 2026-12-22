@@ -51,8 +51,11 @@ if [ "$arch" != "$(uname -m)" ]; then
     exit 0
 fi
 hdiutil attach -readonly -nobrowse -mountpoint "$stage/mnt" "$dmg"
-trap 'hdiutil detach "$stage/mnt"' EXIT
+trap 'hdiutil detach "$stage/mnt" || true' EXIT
 export HOME="$stage/profile" GCP_DRIVE_STATE="$stage/state"
 mkdir -p "$HOME" "$GCP_DRIVE_STATE"
-"$stage/mnt/GCP-Drive.app/Contents/MacOS/GCP-Drive" --smoke-test
+python3 - "$stage/mnt/GCP-Drive.app/Contents/MacOS/GCP-Drive" <<'PY'
+import subprocess, sys
+subprocess.run([sys.argv[1], "--smoke-test"], check=True, timeout=35)
+PY
 shasum -a 256 "$dmg"

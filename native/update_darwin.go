@@ -33,10 +33,22 @@ func installMac(path string) error {
 	if err = exec.Command("/usr/bin/ditto", filepath.Join(mount, "GCP-Drive.app"), next).Run(); err != nil {
 		return err
 	}
+	// Internal builds use ad-hoc code signatures and the authenticated release digest.
+	// Require matching bundle identity. A Developer ID installation must retain its signed requirement.
 	req, err := exec.Command("/usr/bin/codesign", "-d", "-r-", app).CombinedOutput()
 	_, rule, ok := strings.Cut(string(req), "designated => ")
-	if err != nil || !ok || !strings.Contains(rule, "anchor apple generic") || !strings.Contains(rule, "subject.OU") || exec.Command("/usr/bin/codesign", "--verify", "--strict", "--deep", "-R", strings.TrimSpace(rule), next).Run() != nil || exec.Command("/usr/sbin/spctl", "--assess", "--type", "execute", next).Run() != nil {
-		return errors.New("A assinatura ou a notarização da atualização não foi confirmada.")
+	if err != nil || !ok {
+		return errors.New("Não foi possível conferir a assinatura instalada.")
+	}
+	if !strings.Contains(rule, "anchor apple generic") {
+		current, e := exec.Command("/usr/bin/codesign", "-dv", app).CombinedOutput()
+		if e != nil || !strings.Contains(string(current), "Signature=adhoc") {
+			return errors.New("Assinatura local inesperada.")
+		}
+		rule = `identifier "com.gestaoculturalpro.gcpdrive"`
+	}
+	if exec.Command("/usr/bin/codesign", "--verify", "--strict", "--deep", "-R", strings.TrimSpace(rule), next).Run() != nil {
+		return errors.New("A assinatura da atualização não foi confirmada.")
 	}
 	if _, err = call([]string{"quit"}); err != nil {
 		return err
