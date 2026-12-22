@@ -47,8 +47,8 @@ dmg="$out/GCP-Drive-$version-$arch.dmg"
 hdiutil create -ov -format UDZO -volname GCP-Drive -srcfolder "$stage/image" "$dmg"
 hdiutil verify "$dmg"
 if [ "$arch" != "$(uname -m)" ]; then
-    lipo -verify_arch "$arch" "$bin/GCP-Drive"
-    lipo -verify_arch "$arch" "$bin/gcp-drive-core"
+    lipo "$bin/GCP-Drive" -verify_arch "$arch"
+    lipo "$bin/gcp-drive-core" -verify_arch "$arch"
     exit 0
 fi
 hdiutil attach -readonly -nobrowse -mountpoint "$stage/mnt" "$dmg"
